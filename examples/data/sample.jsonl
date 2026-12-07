@@ -1,0 +1,12 @@
+{"order_id": 1, "status": "paid", "amount": "129.90", "customer": {"name": "Alice", "country": "CN"}, "items": [{"sku": "A1", "qty": 1}, {"sku": "B2", "qty": 2}], "internal_note": "vip"}
+{"order_id": 2, "status": "pending", "amount": "15.00", "customer": {"name": "Bob", "country": "US"}, "items": [{"sku": "C3", "qty": 1}]}
+{"order_id": 3, "status": "paid", "amount": "42", "customer": {"name": "Chen", "country": "CN"}, "items": [{"sku": "A1", "qty": 3}, {"sku": "D4", "qty": 1}, {"sku": "E5", "qty": 2}]}
+{"order_id": 4, "status": "paid", "amount": 10.0, "customer": {"name": "Dora"
+[1, 2, 3]
+{"order_id": 6, "status": "paid", "amount": "N/A", "customer": {"name": "Erik", "country": "DE"}, "items": [{"sku": "F6", "qty": 1}]}
+{"order_id": 7, "status": "paid", "amount": 88.5, "customer": {"name": "Fay", "country": "JP"}, "items": "F6,G7"}
+{"order_id": 8, "status": "refunded", "amount": "300", "customer": {"name": "Gus", "country": "BR"}, "items": [{"sku": "H8", "qty": 1}]}
+{"order_id": 9, "status": "paid", "amount": "5.5", "customer": {"name": "Hana", "country": "JP"}, "items": [{"sku": "I9", "qty": 1}]}
+{"order_id": 10, "status": "paid", "amount": "250", "customer": {"name": "Ivan", "country": "DE"}, "items": [{"sku": "J1", "qty": 4}, {"sku": "K2", "qty": 1}], "internal_note": "bulk"}
+
+{"order_id": 12, "status": "paid", "amount": 19.99, "customer": {"name": "Jun", "country": "CN"}, "items": []}

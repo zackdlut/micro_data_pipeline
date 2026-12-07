@@ -1,0 +1,40 @@
+# Memory stress: 1,000,000 synthetic records through a stateful pipeline.
+#
+#   pipeline-cli run --config examples/stress-1m.yaml
+#   docker run --rm --memory=128m --memory-swap=128m pipeline-cli run --config examples/stress-1m.yaml
+#   (or: make memtest)
+#
+# RSS stays flat (about 40-50 MB): records are pulled lazily, every queue is bounded
+# (queue_size) and batch-aggregator keeps only O(1) statistics per batch. Metrics
+# with RSS and queue depths go to stderr every 2 seconds. About 0.1% of the records
+# are poison (non-numeric amount) and end up in the dead-letter file.
+version: 1
+
+engine:
+  queue_size: 128
+  metrics_interval: 2
+
+source:
+  plugin: synthetic-source
+  params: { count: 1000000, seed: 7, poison_ratio: 0.001 }
+
+processors:
+  - plugin: field-mapper
+    params:
+      rename: { "user.tier": tier, "user.geo.country": country }
+      cast: { amount: float }
+      drop: [tags]
+
+  - plugin: filter
+    params: { expr: 'status != "inactive"' }
+
+  - plugin: batch-aggregator
+    params: { batch_size: 1000, window_seconds: 5, fields: [amount] }
+
+sink:
+  plugin: file-sink
+  params: { path: out/stress-1m.jsonl }
+
+dead_letter:
+  plugin: dead-letter-sink
+  params: { path: out/stress-1m.dlq.jsonl }

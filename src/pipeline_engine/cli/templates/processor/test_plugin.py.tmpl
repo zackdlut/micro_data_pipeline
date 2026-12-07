@@ -1,0 +1,19 @@
+"""Tests for the __PLUGIN_ID__ processor. Run: python -m pytest <this directory>"""
+
+from pathlib import Path
+
+from pipeline_engine.testing import load_plugin, run_processor
+
+Plugin = load_plugin(Path(__file__).parent)
+
+
+def test_plugin_id():
+    assert Plugin.plugin_id == "__PLUGIN_ID__"
+
+
+def test_records_flow_through():
+    # TODO: replace with assertions about your business logic.
+    result = run_processor(Plugin, {"tag_field": "seen"}, [{"id": 1}, {"id": 2}])
+    assert result.exit_code == 0
+    assert result.outputs == [{"id": 1, "seen": True}, {"id": 2, "seen": True}]
+    assert result.dead_letters == []

@@ -1,0 +1,8 @@
+{"ts": "2026-12-07T08:00:01Z", "service": "api", "message": "INFO GET /users/42 200 12ms"}
+{"ts": "2026-12-07T08:00:02Z", "service": "api", "message": "WARN GET /search 200 1830ms slow query"}
+{"ts": "2026-12-07T08:00:03Z", "service": "worker", "message": "ERROR job 981 failed: disk full"}
+{"ts": "2026-12-07T08:00:04Z", "service": "api", "message": "INFO GET /health 200 1ms"}
+{"ts": "2026-12-07T08:00:05Z", "service": "worker", "message": 503}
+{"ts": "2026-12-07T08:00:06Z", "service": "api", "message": "FATAL out of memory in request handler"}
+{"ts": "2026-12-07T08:00:07Z", "service": "cron", "message": "nightly export finished"}
+{"ts": "2026-12-07T08:00:08Z", "service": "api"}

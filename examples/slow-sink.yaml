@@ -1,0 +1,34 @@
+# Backpressure demo: an unbounded source feeding a sink that needs 5 ms per record.
+#
+#   pipeline-cli run --config examples/slow-sink.yaml        # Ctrl+C (or SIGTERM) to stop
+#
+# Watch the metrics on stderr: source_rate falls to sink_rate (about 200 rec/s),
+# every queue sits at its capacity and rss_mb stays flat. The source is simply
+# not pulled while the queues are full, so nothing piles up in memory.
+# Stopping it drains the in-flight records, flushes, and exits with code 0.
+#
+# slow-sink is a custom plugin generated with
+#   pipeline-cli new-plugin --type sink --name slow-sink --output examples/plugins/
+version: 1
+
+plugin_paths: ["plugins"]        # relative to this file -> examples/plugins
+
+engine:
+  queue_size: 128
+  metrics_interval: 2
+
+source:
+  plugin: synthetic-source
+  params: { count: null, seed: 1 }
+
+processors:
+  - plugin: field-mapper
+    params: { cast: { amount: str } }
+
+sink:
+  plugin: slow-sink
+  params: { delay_ms: 5, log_every: 1000 }
+
+dead_letter:
+  plugin: dead-letter-sink
+  params: { path: out/slow-sink.dlq.jsonl }

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "engine": { "queue_size": 128, "log_level": "info" },
+  "source": {
+    "plugin": "jsonl-source",
+    "params": { "path": "examples/data/sample.jsonl" }
+  },
+  "processors": [
+    {
+      "plugin": "field-mapper",
+      "name": "normalize",
+      "params": {
+        "rename": { "customer.name": "customer_name", "customer.country": "country" },
+        "cast": { "amount": "float" },
+        "drop": ["customer", "internal_note"]
+      }
+    },
+    {
+      "plugin": "filter",
+      "name": "paid-orders",
+      "params": { "expr": "status == \"paid\" and amount >= 10" }
+    },
+    {
+      "plugin": "explode",
+      "name": "one-row-per-item",
+      "params": { "field": "items", "as": "item", "index_field": "item_index" }
+    }
+  ],
+  "sink": { "plugin": "stdout-sink" },
+  "dead_letter": {
+    "plugin": "dead-letter-sink",
+    "params": { "path": "out/quickstart.dlq.jsonl" }
+  }
+}

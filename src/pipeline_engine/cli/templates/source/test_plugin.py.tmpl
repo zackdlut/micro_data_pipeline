@@ -1,0 +1,20 @@
+"""Tests for the __PLUGIN_ID__ source. Run: python -m pytest <this directory>"""
+
+from pathlib import Path
+
+from pipeline_engine.testing import load_plugin, run_source
+
+Plugin = load_plugin(Path(__file__).parent)
+
+
+def test_plugin_id():
+    assert Plugin.plugin_id == "__PLUGIN_ID__"
+
+
+def test_emits_records():
+    # TODO: replace with assertions about your business logic.
+    # For unbounded sources pass limit=N and/or timeout=seconds.
+    result = run_source(Plugin, {"count": 2})
+    assert result.exit_code == 0
+    assert [r["id"] for r in result.outputs] == [0, 1]
+    assert result.dead_letters == []

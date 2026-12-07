@@ -1,0 +1,38 @@
+# Poll a cursor-paginated REST API that randomly answers 429/503 or garbage.
+#
+#   python tools/mock_server.py --port 8080 --items 200 --page-size 25 \
+#       --fail-rate 0.3 --malformed-rate 0.05 --grow-per-sec 5
+#   pipeline-cli run --config examples/http-poll.yaml        # Ctrl+C to stop
+#
+# 429/5xx and timeouts are retried with exponential backoff and jitter, and
+# Retry-After is honoured. The cursor only advances after a page has been handed
+# downstream, so every item is delivered exactly once. Non-JSON bodies go to the
+# dead-letter file, and polling continues.
+version: 1
+
+source:
+  plugin: http-poll-source
+  params:
+    url: http://127.0.0.1:8080/items
+    interval_seconds: 2
+    items_path: items
+    cursor_path: next_cursor
+    cursor_param: cursor
+    params: { limit: 25 }
+    max_retries: 5
+    backoff_initial: 0.2
+    dedupe_key: id
+
+processors:
+  - plugin: field-mapper
+    params: { cast: { value: float } }
+
+  - plugin: filter
+    params: { expr: 'status == "active"' }
+
+sink:
+  plugin: stdout-sink
+
+dead_letter:
+  plugin: dead-letter-sink
+  params: { path: out/http-poll.dlq.jsonl }

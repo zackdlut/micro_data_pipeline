@@ -1,0 +1,27 @@
+# Graceful shutdown demo: unbounded source + stateful aggregator, stopped by a signal.
+#
+#   pipeline-cli run --config examples/aggregate-forever.yaml & PID=$!
+#   sleep 3; kill -TERM $PID; wait $PID; echo "exit=$?"                       # exit=0
+#   python -c "import json; b=[json.loads(l) for l in open('out/aggregate.jsonl')]; \
+#              print(sum(x['count'] for x in b), b[-1]['trigger'])"           # N flush
+#
+# On SIGTERM the source stops, in-flight records drain, batch-aggregator emits
+# the partial batch (trigger "flush"), and the file sink flushes and fsyncs.
+# The sum of all batch counts equals the number of generated records (max id + 1).
+version: 1
+
+source:
+  plugin: synthetic-source
+  params: { count: null, rate: 5000, seed: 3 }
+
+processors:
+  - plugin: batch-aggregator
+    params: { batch_size: 1000, window_seconds: 1, fields: [amount], skip_invalid: true }
+
+sink:
+  plugin: file-sink
+  params: { path: out/aggregate.jsonl }
+
+dead_letter:
+  plugin: dead-letter-sink
+  params: { path: out/aggregate.dlq.jsonl }

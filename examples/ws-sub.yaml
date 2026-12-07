@@ -1,0 +1,31 @@
+# Subscribe to a WebSocket price feed that drops the connection every 50 messages.
+#
+#   python tools/mock_server.py --port 8080 --ws-rate 50 --ws-drop-every 50 --ws-malformed-rate 0.02
+#   pipeline-cli run --config examples/ws-sub.yaml           # Ctrl+C to stop
+#
+# After every flash disconnect the source reconnects with backoff and sends the
+# subscribe message again. Non-JSON frames are dead-lettered. Every 2 seconds
+# batch-aggregator emits price statistics, and on Ctrl+C the partial window is flushed.
+version: 1
+
+source:
+  plugin: ws-sub-source
+  params:
+    url: ws://127.0.0.1:8080/ws
+    subscribe_message: { action: subscribe, topic: prices }
+    backoff_initial: 0.2
+    backoff_max: 5
+
+processors:
+  - plugin: filter
+    params: { expr: 'price is not null' }
+
+  - plugin: batch-aggregator
+    params: { batch_size: 1000, window_seconds: 2, fields: [price] }
+
+sink:
+  plugin: stdout-sink
+
+dead_letter:
+  plugin: dead-letter-sink
+  params: { path: out/ws-sub.dlq.jsonl }

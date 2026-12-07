@@ -1,0 +1,19 @@
+"""Tests for the __PLUGIN_ID__ sink. Run: python -m pytest <this directory>"""
+
+from pathlib import Path
+
+from pipeline_engine.testing import load_plugin, run_sink
+
+Plugin = load_plugin(Path(__file__).parent)
+
+
+def test_plugin_id():
+    assert Plugin.plugin_id == "__PLUGIN_ID__"
+
+
+def test_receives_records():
+    # TODO: replace with assertions about your business logic (files written, ...).
+    result = run_sink(Plugin, {}, [{"id": 1}, {"id": 2}])
+    assert result.exit_code == 0
+    assert result.plugin.count == 2
+    assert result.dead_letters == []

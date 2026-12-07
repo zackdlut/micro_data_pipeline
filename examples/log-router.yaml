@@ -1,0 +1,37 @@
+# Custom plugin example: route log lines by severity with regex-router.
+#
+#   pipeline-cli run --config examples/log-router.yaml
+#
+# regex-router (examples/plugins/regex_router) was generated with
+#   pipeline-cli new-plugin --type processor --name regex-router --output examples/plugins/
+# and is walked through step by step in PLUGIN_GUIDE.md.
+# Expected: 3 records on stdout (the ERROR, WARN and FATAL lines). Two dead letters:
+# a non-string message and a missing message.
+version: 1
+
+plugin_paths: ["plugins"]        # relative to this file -> examples/plugins
+
+source:
+  plugin: jsonl-source
+  params: { path: examples/data/logs.jsonl }
+
+processors:
+  - plugin: regex-router
+    params:
+      field: message
+      routes:
+        alert: '^(ERROR|FATAL)\b'
+        warn: '^WARN(ING)?\b'
+        info: '^INFO\b'
+      target: severity
+      default_route: other
+
+  - plugin: filter
+    params: { expr: 'severity in ["alert", "warn"]' }
+
+sink:
+  plugin: stdout-sink
+
+dead_letter:
+  plugin: dead-letter-sink
+  params: { path: out/log-router.dlq.jsonl }
